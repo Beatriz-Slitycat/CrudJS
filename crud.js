@@ -1,102 +1,141 @@
-// Adaptação mínima para o navegador (substitui o require("prompt-sync") do Node.js)
-const prompt = (msg) => window.prompt(msg) ?? "";
+// ===== Dados =====
+let itens = [];
+let proximoId = 1;
 
-// Espelha os console.log no <pre id="saida"> além do DevTools
-const saidaEl = document.getElementById("saida");
-const logOriginal = console.log.bind(console);
-console.log = (...args) => {
-  logOriginal(...args);
-  if (saidaEl) {
-    saidaEl.textContent += args.join(" ") + "\n";
+// ===== Elementos da página =====
+const form = document.getElementById("form-item");
+const inputId = document.getElementById("item-id");
+const inputNome = document.getElementById("item-nome");
+const btnSalvar = document.getElementById("btn-salvar");
+const btnCancelar = document.getElementById("btn-cancelar");
+const lista = document.getElementById("lista-itens");
+const mensagem = document.getElementById("mensagem");
+
+// ===== CREATE =====
+function criarItem(nome) {
+  itens.push({ id: proximoId++, nome: nome });
+}
+
+// ===== READ =====
+function listarItens() {
+  lista.innerHTML = "";
+
+  if (itens.length === 0) {
+    const linha = document.createElement("tr");
+    const celula = document.createElement("td");
+    celula.colSpan = 3;
+    celula.textContent = "Nenhum item cadastrado.";
+    linha.appendChild(celula);
+    lista.appendChild(linha);
+    return;
   }
-};
 
-function rodarMenu() {
-  let itens = [];
-  let opcao = "";
+  itens.forEach(function (item) {
+    const linha = document.createElement("tr");
 
-  while (opcao !== "0") {
-    console.log("\n===== MENU =====");
-    console.log("1 - Adicionar item");
-    console.log("2 - Mostrar item");
-    console.log("3 - Atualizar item");
-    console.log("4 - Remover item");
-    console.log("0 - Sair");
-    opcao = prompt("Escolha uma opção: ");
+    const tdId = document.createElement("td");
+    tdId.textContent = item.id;
 
-    if (opcao === "1") {
+    const tdNome = document.createElement("td");
+    tdNome.textContent = item.nome; // textContent evita injeção de HTML
 
-      let item = prompt("Digite o item: ");
-      let onde = prompt("Adicionar no (1) final ou (2) início? ");
-      if (onde === "2") {
-        itens.unshift(item);
-      } else {
-        itens.push(item);
-      }
-      console.log("Item adicionado!");
+    const tdAcoes = document.createElement("td");
 
-    } else if (opcao === "2") {
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", function () {
+      iniciarEdicao(item.id);
+    });
 
-      if (itens.length === 0) {
-        console.log("Nenhum item cadastrado.");
-      } else {
-        let tipo = prompt("Mostrar (1) todos ou (2) um específico? ");
-        if (tipo === "2") {
-          let indice = Number(prompt("Digite a posição do item: "));
-          if (indice >= 0 && indice < itens.length) {
-            console.log(itens[indice]);
-          } else {
-            console.log("Posição inválida!");
-          }
-        } else {
-          for (let i = 0; i < itens.length; i++) {
-            console.log(i + " - " + itens[i]);
-          }
-        }
-      }
+    const btnExcluir = document.createElement("button");
+    btnExcluir.type = "button";
+    btnExcluir.textContent = "Excluir";
+    btnExcluir.addEventListener("click", function () {
+      excluirItem(item.id);
+    });
 
-    } else if (opcao === "3") {
+    tdAcoes.append(btnEditar, " ", btnExcluir);
+    linha.append(tdId, tdNome, tdAcoes);
+    lista.appendChild(linha);
+  });
+}
 
-      let indice = Number(prompt("Digite a posição do item a alterar: "));
-      if (indice >= 0 && indice < itens.length) {
-        itens[indice] = prompt("Digite o novo valor: ");
-        console.log("Item atualizado!");
-      } else {
-        console.log("Posição inválida!");
-      }
+// ===== UPDATE =====
+function iniciarEdicao(id) {
+  const item = itens.find(function (i) {
+    return i.id === id;
+  });
+  if (!item) return;
 
-    } else if (opcao === "4") {
-      
-      console.log("1 - Remover o primeiro");
-      console.log("2 - Remover o último");
-      console.log("3 - Remover um específico");
-      let tipo = prompt("Escolha: ");
-      if (itens.length === 0) {
-        console.log("Nenhum item para remover.");
-      } else if (tipo === "1") {
-        itens.shift();
-        console.log("Primeiro item removido!");
-      } else if (tipo === "2") {
-        itens.pop();
-        console.log("Último item removido!");
-      } else if (tipo === "3") {
-        let indice = Number(prompt("Digite a posição do item: "));
-        if (indice >= 0 && indice < itens.length) {
-          itens.splice(indice, 1);
-          console.log("Item removido!");
-        } else {
-          console.log("Posição inválida!");
-        }
-      } else {
-        console.log("Opção inválida!");
-      }
+  inputId.value = item.id;
+  inputNome.value = item.nome;
+  btnSalvar.textContent = "Salvar alteração";
+  btnCancelar.hidden = false;
+  inputNome.focus();
+}
 
-    } else if (opcao === "0") {
-      console.log("Saindo...");
-    } else {
-      console.log("Opção inválida!");
-    }
+function atualizarItem(id, novoNome) {
+  const item = itens.find(function (i) {
+    return i.id === id;
+  });
+  if (item) item.nome = novoNome;
+}
+
+// ===== DELETE =====
+function excluirItem(id) {
+  const item = itens.find(function (i) {
+    return i.id === id;
+  });
+  if (!item) return;
+
+  if (confirm('Excluir o item "' + item.nome + '"?')) {
+    itens = itens.filter(function (i) {
+      return i.id !== id;
+    });
+    mostrarMensagem("Item excluído.");
+    listarItens();
   }
 }
 
-document.getElementById("btn-iniciar").addEventListener("click", rodarMenu);
+// ===== Auxiliares =====
+function limparFormulario() {
+  form.reset();
+  inputId.value = "";
+  btnSalvar.textContent = "Adicionar";
+  btnCancelar.hidden = true;
+}
+
+function mostrarMensagem(texto) {
+  mensagem.textContent = texto;
+}
+
+// ===== Eventos =====
+form.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+
+  const nome = inputNome.value.trim();
+  if (nome === "") {
+    mostrarMensagem("Digite um nome válido.");
+    return;
+  }
+
+  if (inputId.value === "") {
+    criarItem(nome);
+    mostrarMensagem("Item adicionado.");
+  } else {
+    atualizarItem(Number(inputId.value), nome);
+    mostrarMensagem("Item atualizado.");
+  }
+
+  limparFormulario();
+  listarItens();
+});
+
+btnCancelar.addEventListener("click", function () {
+  limparFormulario();
+  mostrarMensagem("Edição cancelada.");
+});
+
+// ===== Início =====
+listarItens();

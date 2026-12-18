@@ -1,15 +1,33 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Menu de Itens</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRUD de Itens</title>
 </head>
 <body>
-  <h1>Menu de Itens</h1>
-  <p>clique abaixo para iniciar.</p>
-  <button id="btn-iniciar" type="button">Iniciar Menu</button>
-  <pre id="saida"></pre>
+  <h1>Controle de Itens</h1>
+
+  <form id="form-item">
+    <input type="hidden" id="item-id">
+    <label for="item-nome">Nome do item:</label>
+    <input type="text" id="item-nome" required>
+    <button type="submit" id="btn-salvar">Adicionar</button>
+    <button type="button" id="btn-cancelar" hidden>Cancelar</button>
+  </form>
+
+  <p id="mensagem" role="status"></p>
+
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="lista-itens"></tbody>
+  </table>
 
   <script src="crud.js"></script>
 </body>
